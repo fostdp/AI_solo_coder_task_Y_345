@@ -1,0 +1,14 @@
+{
+  "name": "papermaking-sim",
+  "version": "1.0.0",
+  "description": "古代抄纸工艺模拟全栈应用",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "init-db": "node server/init-db.js"
+  },
+  "dependencies": {
+    "sql.js": "^1.11.0",
+    "express": "^4.21.0"
+  }
+}

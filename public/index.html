@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>古代抄纸工艺模拟 v3 - 工程化版</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#1a1410;color:#e8dcc8;font-family:'SimSun','STSong',serif;overflow-x:hidden}
+.app-header{background:linear-gradient(135deg,#2c1810,#4a2c1a);padding:12px 24px;display:flex;align-items:center;gap:16px;border-bottom:3px solid #8b6914}
+.app-header h1{font-size:20px;color:#f0d878;letter-spacing:4px;text-shadow:1px 1px 3px rgba(0,0,0,0.5)}
+.app-header .subtitle{font-size:12px;color:#c4a868;margin-left:8px}
+.app-header .tabs{display:flex;gap:4px;margin-left:auto}
+.tab-btn{padding:6px 14px;background:#3a2a1a;color:#a89060;border:1px solid #5a3a1a;border-radius:4px 4px 0 0;cursor:pointer;font-family:inherit;font-size:12px;transition:all 0.2s}
+.tab-btn.active{background:#8b6914;color:#fff;border-color:#a67c1a}
+.tab-btn:hover{background:#4a3a2a}
+.tab-btn.active:hover{background:#a67c1a}
+.main-container{display:flex;gap:0;min-height:calc(100vh - 56px)}
+.canvas-section{flex:1;display:flex;flex-direction:column;align-items:center;padding:16px;background:linear-gradient(180deg,#1a1410,#221a12)}
+.canvas-section canvas{border:2px solid #5a3a1a;border-radius:4px;background:#0d0a07;box-shadow:0 0 30px rgba(139,105,20,0.2)}
+.canvas-controls{margin-top:12px;display:flex;gap:8px;align-items:center;width:100%;max-width:720px}
+.control-panel{width:360px;background:linear-gradient(180deg,#2c1e14,#231810);border-left:2px solid #5a3a1a;padding:16px;overflow-y:auto;max-height:calc(100vh - 56px)}
+.panel-title{font-size:15px;color:#f0d878;border-bottom:1px solid #5a3a1a;padding-bottom:8px;margin-bottom:12px;letter-spacing:2px;display:flex;align-items:center;gap:8px}
+.panel-title .badge{background:#8b6914;color:#fff;font-size:10px;padding:2px 6px;border-radius:3px;letter-spacing:0}
+.control-group{margin-bottom:12px}
+.control-group label{display:block;font-size:12px;color:#c4a868;margin-bottom:4px}
+.control-group .value-display{float:right;color:#f0d878;font-size:11px}
+input[type="range"]{width:100%;height:5px;-webkit-appearance:none;background:#3a2a1a;border-radius:3px;outline:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#d4a428;cursor:pointer;border:2px solid #8b6914}
+select{width:100%;padding:5px 8px;background:#3a2a1a;color:#e8dcc8;border:1px solid #5a3a1a;border-radius:4px;font-size:12px;font-family:inherit;cursor:pointer}
+select option{background:#2c1e14;color:#e8dcc8}
+input[type="text"]{width:100%;padding:6px 10px;background:#1a1210;color:#e8dcc8;border:1px solid #5a3a1a;border-radius:4px;font-family:inherit;font-size:12px}
+.btn{padding:6px 12px;border:1px solid #8b6914;border-radius:4px;cursor:pointer;font-family:inherit;font-size:12px;transition:all 0.2s;display:inline-flex;align-items:center;gap:4px}
+.btn-primary{background:linear-gradient(135deg,#8b6914,#a67c1a);color:#fff}
+.btn-primary:hover{background:linear-gradient(135deg,#a67c1a,#c49020)}
+.btn-secondary{background:#3a2a1a;color:#c4a868}
+.btn-secondary:hover{background:#4a3a2a}
+.btn-danger{background:#4a1a1a;color:#e8a8a8}
+.btn-danger:hover{background:#5a2a2a}
+.btn-sm{padding:3px 8px;font-size:10px}
+.btn:disabled{opacity:0.5;cursor:not-allowed}
+.btn-group{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.status-panel{background:#1a1210;border:1px solid #3a2a1a;border-radius:4px;padding:10px;margin-bottom:12px}
+.status-row{display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px}
+.status-row .label{color:#a89060}
+.status-row .val{color:#f0d878;font-weight:bold}
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.metric-card{background:#1a1210;border:1px solid #3a2a1a;border-radius:4px;padding:8px;text-align:center}
+.metric-card .metric-val{font-size:16px;color:#f0d878;font-weight:bold}
+.metric-card .metric-label{font-size:10px;color:#a89060;margin-top:2px}
+.metric-card.good{border-color:#4a8a2a}
+.metric-card.good .metric-val{color:#8ae88a}
+.metric-card.warn{border-color:#8a6a1a}
+.metric-card.warn .metric-val{color:#e8c878}
+.metric-card.poor{border-color:#8a2a2a}
+.metric-card.poor .metric-val{color:#e88a8a}
+.vibration-panel{background:#1a1210;border:1px solid #3a2a1a;border-radius:4px;padding:12px;margin-bottom:12px}
+.vibration-mode{display:flex;gap:4px;margin-bottom:8px}
+.vibration-mode .mode-btn{flex:1;padding:4px 6px;background:#2a1a10;border:1px solid #4a3a2a;border-radius:3px;color:#a89060;font-size:10px;cursor:pointer;text-align:center}
+.vibration-mode .mode-btn.active{background:#8b6914;color:#fff;border-color:#a67c1a}
+.vibration-mode .mode-btn:hover{background:#3a2a1a}
+.vibration-graph{height:60px;background:#0d0a07;border:1px solid #3a2a1a;border-radius:3px;margin-top:8px;position:relative;overflow:hidden}
+.vibration-graph canvas{width:100%;height:100%}
+.chart-panel{background:#1a1210;border:1px solid #3a2a1a;border-radius:4px;padding:12px;margin-bottom:12px}
+.chart-container{height:120px;background:#0d0a07;border:1px solid #3a2a1a;border-radius:3px;position:relative;overflow:hidden;margin-top:8px}
+.chart-container canvas{width:100%;height:100%}
+.chart-legend{display:flex;gap:8px;margin-top:6px;font-size:10px}
+.legend-item{display:flex;align-items:center;gap:4px}
+.legend-color{width:12px;height:3px;border-radius:2px}
+.history-section{margin-top:12px}
+.history-tabs{display:flex;margin-bottom:8px}
+.history-tabs .tab{flex:1;padding:6px;background:#2a1a10;border:1px solid #4a3a2a;color:#a89060;font-size:11px;cursor:pointer;text-align:center}
+.history-tabs .tab:first-child{border-radius:4px 0 0 4px}
+.history-tabs .tab:last-child{border-radius:0 4px 4px 0}
+.history-tabs .tab.active{background:#8b6914;color:#fff;border-color:#a67c1a}
+.history-item{background:#1a1210;border:1px solid #3a2a1a;border-radius:4px;padding:8px;margin-bottom:6px;cursor:pointer;transition:all 0.2s}
+.history-item:hover{border-color:#8b6914;background:#221a12}
+.history-item.selected{border-color:#d4a428;background:#2a1a10}
+.history-item .hi-name{font-size:12px;color:#e8dcc8;font-weight:bold}
+.history-item .hi-meta{font-size:10px;color:#a89060;margin-top:2px}
+.history-item .hi-actions{display:flex;gap:4px;margin-top:4px}
+.history-item .hi-actions .btn{padding:2px 6px;font-size:10px}
+.reference-item{background:#1a1210;border:1px solid #3a2a1a;border-radius:4px;padding:8px;margin-bottom:6px;cursor:pointer;transition:all 0.2s}
+.reference-item:hover{border-color:#8b6914}
+.reference-item .ref-name{font-size:12px;color:#f0d878;font-weight:bold}
+.reference-item .ref-dynasty{font-size:10px;color:#d4a428}
+.reference-item .ref-desc{font-size:10px;color:#a89060;margin-top:2px;line-height:1.4}
+.reference-item .ref-expected{font-size:10px;color:#8ae88a;margin-top:4px}
+.snapshot-detail{margin-top:8px;padding:10px;background:#1a1210;border:1px solid #3a2a1a;border-radius:4px}
+.snapshot-detail h4{color:#f0d878;font-size:13px;margin-bottom:8px}
+.paper-preview{margin-top:10px;border:1px solid #3a2a1a;border-radius:4px;overflow:hidden}
+.paper-preview canvas{display:block;width:100%;background:#0d0a07}
+.toast{position:fixed;top:70px;right:20px;padding:10px 16px;border-radius:4px;font-size:12px;z-index:1000;animation:slideIn 0.3s ease;opacity:0;transition:opacity 0.3s;max-width:300px}
+.toast.show{opacity:1}
+.toast-success{background:#2a4a1a;color:#a8e8a8;border:1px solid #4a8a2a}
+.toast-error{background:#4a1a1a;color:#e8a8a8;border:1px solid #8a2a2a}
+.toast-info{background:#1a2a4a;color:#a8c8e8;border:1px solid #2a4a8a}
+@keyframes slideIn{from{transform:translateX(50px)}to{transform:translateX(0)}}
+.save-dialog{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:999}
+.save-dialog .dialog-box{background:#2c1e14;border:2px solid #8b6914;border-radius:8px;padding:20px;width:340px}
+.save-dialog h3{color:#f0d878;margin-bottom:12px;font-size:15px}
+.phase-indicator{display:flex;gap:4px;margin:8px 0}
+.phase-step{flex:1;text-align:center;padding:4px 0;background:#2a1a10;border:1px solid #4a3a2a;border-radius:3px;font-size:10px;color:#6a5a3a;transition:all 0.2s}
+.phase-step.active{background:#8b6914;color:#fff;border-color:#a67c1a}
+.phase-step.done{background:#2a4a1a;color:#8ae88a;border-color:#4a8a2a}
+.trend-badge{display:inline-block;padding:1px 4px;border-radius:2px;font-size:9px;margin-left:4px}
+.trend-up{background:#2a4a1a;color:#8ae88a}
+.trend-down{background:#4a1a1a;color:#e88a8a}
+.trend-flat{background:#2a2a2a;color:#a8a8a8}
+.collapsible{cursor:pointer;user-select:none}
+.collapsible::after{content:'▼';float:right;font-size:10px;color:#8b6914;transition:transform 0.2s}
+.collapsible.collapsed::after{transform:rotate(-90deg)}
+.collapsible-content{overflow:hidden;transition:max-height 0.3s ease}
+.comparison-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.comparison-table th, .comparison-table td{padding:4px 6px;text-align:center;border:1px solid #3a2a1a}
+.comparison-table th{background:#2a1a10;color:#c4a868;font-weight:normal}
+.comparison-table td{color:#e8dcc8}
+.comparison-table tr:hover td{background:#2a1a10}
+.empty-state{text-align:center;color:#6a5a3a;padding:20px;font-size:12px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#1a1210}
+::-webkit-scrollbar-thumb{background:#5a3a1a;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#8b6914}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>古代抄纸工艺模拟</h1>
+  <span class="subtitle">—— 纸寿千年，匠心传承</span>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchView('simulation')">工艺模拟</button>
+    <button class="tab-btn" onclick="switchView('analysis')">数据分析</button>
+    <button class="tab-btn" onclick="switchView('references')">古法参考</button>
+  </div>
+</header>
+
+<div class="main-container">
+  <div class="canvas-section" id="simulationView">
+    <canvas id="mainCanvas" width="720" height="520"></canvas>
+    
+    <div class="canvas-controls">
+      <span style="font-size:12px;color:#a89060" id="animState">状态：就绪</span>
+      <div class="phase-indicator" id="phaseIndicator">
+        <div class="phase-step" data-phase="descending">入帘</div>
+        <div class="phase-step" data-phase="settling">沉浆</div>
+        <div class="phase-step" data-phase="shaking">荡料</div>
+        <div class="phase-step" data-phase="lifting">起帘</div>
+        <div class="phase-step" data-phase="complete">完成</div>
+      </div>
+      <div style="flex:1"></div>
+      <button class="btn btn-secondary" id="btnReset" onclick="resetSimulation()">重置</button>
+      <button class="btn btn-primary" id="btnStart" onclick="startPapermaking()">开始抄纸</button>
+    </div>
+
+    <div style="width:720px;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="chart-panel" style="margin-bottom:0">
+        <div style="font-size:12px;color:#c4a868">实时匀度曲线</div>
+        <div class="chart-container">
+          <canvas id="uniformityChart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><span class="legend-color" style="background:#d4a428"></span><span style="color:#a89060">匀度指数</span></div>
+          <div class="legend-item"><span class="legend-color" style="background:#4a8a8a"></span><span style="color:#a89060">振动匀度</span></div>
+          <div class="legend-item"><span class="legend-color" style="background:#8a4a4a"></span><span style="color:#a89060">基础匀度</span></div>
+        </div>
+      </div>
+      <div class="paper-preview" style="margin-top:0">
+        <div style="padding:8px;border-bottom:1px solid #3a2a1a;font-size:12px;color:#c4a868">湿纸预览</div>
+        <canvas id="paperCanvas" width="300" height="150"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas-section hidden" id="analysisView" style="align-items:flex-start">
+    <div style="width:100%;max-width:900px">
+      <div class="chart-panel">
+        <div class="panel-title collapsible" onclick="toggleCollapse(this)">历史趋势分析</div>
+        <div class="collapsible-content">
+          <div class="btn-group" style="margin-bottom:8px">
+            <button class="btn btn-sm btn-secondary" onclick="loadTrendAnalysis(10)">近10次</button>
+            <button class="btn btn-sm btn-primary" onclick="loadTrendAnalysis(20)">近20次</button>
+            <button class="btn btn-sm btn-secondary" onclick="loadTrendAnalysis(50)">近50次</button>
+          </div>
+          <div class="chart-container" style="height:200px">
+            <canvas id="trendChart"></canvas>
+          </div>
+          <div id="trendStats" style="margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div>
+        </div>
+      </div>
+
+      <div class="chart-panel">
+        <div class="panel-title collapsible" onclick="toggleCollapse(this)">快照对比分析</div>
+        <div class="collapsible-content">
+          <div style="margin-bottom:8px;font-size:12px;color:#a89060">选择要对比的快照：</div>
+          <div id="comparisonSelector" style="max-height:120px;overflow-y:auto;border:1px solid #3a2a1a;border-radius:4px;padding:4px;margin-bottom:8px"></div>
+          <button class="btn btn-primary btn-sm" onclick="loadComparison()">生成对比报告</button>
+          <div id="comparisonResult" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="canvas-section hidden" id="referencesView" style="align-items:flex-start">
+    <div style="width:100%;max-width:800px">
+      <div class="chart-panel">
+        <div class="panel-title">历代造纸工艺参考</div>
+        <div id="referenceList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="control-panel">
+    <div class="panel-title">
+      工艺参数
+      <span class="badge">基础</span>
+    </div>
+
+    <div class="control-group">
+      <label>纸浆浓度 <span class="value-display" id="concVal">0.5%</span></label>
+      <input type="range" id="concentration" min="0.1" max="2.0" step="0.05" value="0.5" oninput="updateParam()">
+    </div>
+
+    <div class="control-group">
+      <label>抄纸手法</label>
+      <select id="technique" onchange="updateParam()">
+        <option value="horizontal">平抄法（水平入帘）</option>
+        <option value="diagonal">斜抄法（倾斜入帘）</option>
+        <option value="scoop">舀抄法（深舀起纸）</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>入帘速度 <span class="value-display" id="speedVal">0.5</span></label>
+      <input type="range" id="speed" min="0.1" max="1.0" step="0.05" value="0.5" oninput="updateParam()">
+    </div>
+
+    <div class="control-group">
+      <label>入帘角度 <span class="value-display" id="angleVal">15°</span></label>
+      <input type="range" id="angle" min="0" max="45" step="1" value="15" oninput="updateParam()">
+    </div>
+
+    <div class="control-group">
+      <label>抄纸深度 <span class="value-display" id="depthVal">0.6</span></label>
+      <input type="range" id="dipDepth" min="0.2" max="1.0" step="0.05" value="0.6" oninput="updateParam()">
+    </div>
+
+    <div class="panel-title collapsible" onclick="toggleCollapse(this)">
+      振动参数
+      <span class="badge">实时</span>
+    </div>
+    <div class="collapsible-content" id="vibrationControls">
+      <div class="vibration-panel">
+        <div class="control-group">
+          <label>荡料力度 <span class="value-display" id="shakeVal">0.3</span></label>
+          <input type="range" id="shakeIntensity" min="0.0" max="1.0" step="0.05" value="0.3" oninput="updateVibrationParam()">
+        </div>
+
+        <div style="font-size:11px;color:#a89068;margin-bottom:6px">振动模式</div>
+        <div class="vibration-mode">
+          <div class="mode-btn active" data-mode="sine" onclick="setVibrationMode('sine')">正弦</div>
+          <div class="mode-btn" data-mode="random" onclick="setVibrationMode('random')">随机</div>
+          <div class="mode-btn" data-mode="pulse" onclick="setVibrationMode('pulse')">脉冲</div>
+          <div class="mode-btn" data-mode="custom" onclick="setVibrationMode('custom')">手动</div>
+        </div>
+
+        <div class="control-group">
+          <label>振动频率 <span class="value-display" id="freqVal">5.0</span></label>
+          <input type="range" id="vibrationFreq" min="1" max="15" step="0.5" value="5" oninput="updateVibrationParam()">
+        </div>
+
+        <div class="control-group">
+          <label>振动幅度 <span class="value-display" id="ampVal">8.0</span></label>
+          <input type="range" id="vibrationAmp" min="1" max="15" step="0.5" value="8" oninput="updateVibrationParam()">
+        </div>
+
+        <div class="control-group">
+          <label>纵横比 <span class="value-display" id="ratioVal">2.5</span></label>
+          <input type="range" id="vibrationRatio" min="0.5" max="5" step="0.1" value="2.5" oninput="updateVibrationParam()">
+        </div>
+
+        <div style="font-size:11px;color:#a89068;margin-top:8px">振动波形</div>
+        <div class="vibration-graph">
+          <canvas id="vibrationGraph"></canvas>
+        </div>
+
+        <div class="status-row" style="margin-top:8px">
+          <span class="label">实时振动能量</span>
+          <span class="val" id="vibrationEnergyVal">0.00</span>
+        </div>
+        <div class="status-row">
+          <span class="label">累积振动能量</span>
+          <span class="val" id="totalVibrationEnergyVal">0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-panel">
+      <div class="status-row"><span class="label">当前阶段</span><span class="val" id="phaseLabel">待命</span></div>
+      <div class="status-row"><span class="label">纤维数量</span><span class="val" id="fiberCount">0</span></div>
+      <div class="status-row"><span class="label">水分含量</span><span class="val" id="waterContent">100%</span></div>
+      <div class="status-row"><span class="label">已捕获纤维</span><span class="val" id="capturedCount">0</span></div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card" id="cardUniformity">
+        <div class="metric-val" id="metricUniformity">--</div>
+        <div class="metric-label">匀度指数</div>
+      </div>
+      <div class="metric-card" id="cardThickness">
+        <div class="metric-val" id="metricThickness">--</div>
+        <div class="metric-label">厚度(μm)</div>
+      </div>
+      <div class="metric-card" id="cardGrade">
+        <div class="metric-val" id="metricGrade">--</div>
+        <div class="metric-label">品质等级</div>
+      </div>
+      <div class="metric-card" id="cardVibration">
+        <div class="metric-val" id="metricVibration">--</div>
+        <div class="metric-label">振动匀度</div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="openSaveDialog()">保存工艺</button>
+      <button class="btn btn-secondary" onclick="saveSnapshot()">保存快照</button>
+    </div>
+
+    <div class="history-section">
+      <div class="history-tabs">
+        <button class="tab active" onclick="switchHistoryTab('crafts')">工艺历史</button>
+        <button class="tab" onclick="switchHistoryTab('snapshots')">快照历史</button>
+      </div>
+      <div id="historyList"></div>
+      <div id="snapshotDetail" class="snapshot-detail" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<div id="saveDialog" class="save-dialog" style="display:none">
+  <div class="dialog-box">
+    <h3>保存工艺参数</h3>
+    <input type="text" id="craftName" placeholder="请输入工艺名称...">
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="closeSaveDialog()">取消</button>
+      <button class="btn btn-primary" onclick="confirmSave()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="papermaking-model.js?v=3"></script>
+<script>
+const mainCanvas = document.getElementById('mainCanvas');
+const mainCtx = mainCanvas.getContext('2d');
+const paperCanvas = document.getElementById('paperCanvas');
+const paperCtx = paperCanvas.getContext('2d');
+const uniformityChart = document.getElementById('uniformityChart');
+const uniformityCtx = uniformityChart.getContext('2d');
+const vibrationGraph = document.getElementById('vibrationGraph');
+const vibrationCtx = vibrationGraph.getContext('2d');
+const trendChart = document.getElementById('trendChart');
+const trendCtx = trendChart.getContext('2d');
+
+let papermakingModel = new AncientPapermakingModel();
+let fiberGrid = papermakingModel.fiberGrid;
+let fibers = papermakingModel.fibers;
+let clumpCenters = papermakingModel.clumpCenters;
+
+let animationState = 'idle';
+let animProgress = 0;
+let bambooY = -80;
+let bambooAngle = 0;
+let waterRipples = [];
+let shakeOffset = {x:0, y:0};
+let dripParticles = [];
+let currentParams = {};
+let currentCraftId = null;
+let currentMetrics = null;
+
+let vibrationMode = 'sine';
+let customVibration = {x:0, y:0};
+let realtimeMetrics = [];
+let phaseTimer = 0;
+let lastTime = Date.now();
+
+const VAT = {x:100, y:180, w:520, h:260};
+const BAMBOO_W = 360;
+const BAMBOO_H = 12;
+const PAPER_GRID = 40;
+
+let currentView = 'simulation';
+let currentHistoryTab = 'crafts';
+let selectedSnapshotId = null;
+let currentSnapshots = [];
+let selectedForComparison = new Set();
+let craftReferences = [];
+
+function updateParam() {
+  const c = parseFloat(document.getElementById('concentration').value);
+  const t = document.getElementById('technique').value;
+  const s = parseFloat(document.getElementById('speed').value);
+  const a = parseFloat(document.getElementById('angle').value);
+  const d = parseFloat(document.getElementById('dipDepth').value);
+  const sh = parseFloat(document.getElementById('shakeIntensity').value);
+
+  document.getElementById('concVal').textContent = c.toFixed(2) + '%';
+  document.getElementById('speedVal').textContent = s.toFixed(2);
+  document.getElementById('angleVal').textContent = a + '°';
+  document.getElementById('depthVal').textContent = d.toFixed(2);
+  document.getElementById('shakeVal').textContent = sh.toFixed(2);
+
+  currentParams = {concentration:c, technique:t, speed:s, angle:a, dip_depth:d, shake_intensity:sh};
+  
+  if (papermakingModel) {
+    papermakingModel.setParams(currentParams);
+  }
+}
+
+function updateVibrationParam() {
+  const freq = parseFloat(document.getElementById('vibrationFreq').value);
+  const amp = parseFloat(document.getElementById('vibrationAmp').value);
+  const ratio = parseFloat(document.getElementById('vibrationRatio').value);
+  const intensity = parseFloat(document.getElementById('shakeIntensity').value);
+
+  document.getElementById('freqVal').textContent = freq.toFixed(1);
+  document.getElementById('ampVal').textContent = amp.toFixed(1);
+  document.getElementById('ratioVal').textContent = ratio.toFixed(1);
+  document.getElementById('shakeVal').textContent = intensity.toFixed(2);
+
+  currentParams.shake_intensity = intensity;
+  if (papermakingModel) {
+    papermakingModel.params.shake_intensity = intensity;
+  }
+}
+
+function setVibrationMode(mode) {
+  vibrationMode = mode;
+  document.querySelectorAll('.vibration-mode .mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+  
+  const disabled = mode === 'custom';
+  document.getElementById('vibrationFreq').disabled = disabled;
+  document.getElementById('vibrationAmp').disabled = disabled;
+  document.getElementById('vibrationRatio').disabled = disabled;
+}
+
+function calculateVibration(phase, dt) {
+  const intensity = currentParams.shake_intensity || 0.3;
+  const freq = parseFloat(document.getElementById('vibrationFreq').value);
+  const amp = parseFloat(document.getElementById('vibrationAmp').value);
+  const ratio = parseFloat(document.getElementById('vibrationRatio').value);
+  
+  if (vibrationMode === 'custom') {
+    shakeOffset = {...customVibration};
+  } else if (vibrationMode === 'sine') {
+    const t = phase * freq;
+    const fade = Math.max(0, 1 - phase / 3);
+    shakeOffset.x = Math.sin(t) * amp * intensity * fade;
+    shakeOffset.y = Math.cos(t * 0.7) * (amp / ratio) * intensity * fade;
+  } else if (vibrationMode === 'random') {
+    const fade = Math.max(0, 1 - phase / 3);
+    shakeOffset.x = (Math.random() - 0.5) * 2 * amp * intensity * fade;
+    shakeOffset.y = (Math.random() - 0.5) * 2 * (amp / ratio) * intensity * fade;
+  } else if (vibrationMode === 'pulse') {
+    const t = phase * freq;
+    const pulse = Math.abs(Math.sin(t)) > 0.7 ? 1 : 0;
+    const fade = Math.max(0, 1 - phase / 3);
+    shakeOffset.x = (Math.sin(t * 2) * pulse) * amp * intensity * fade;
+    shakeOffset.y = (Math.cos(t * 1.4) * pulse) * (amp / ratio) * intensity * fade;
+  }
+  
+  return shakeOffset;
+}
+
+function drawVibrationGraph() {
+  const w = vibrationGraph.width = vibrationGraph.offsetWidth * 2;
+  const h = vibrationGraph.height = vibrationGraph.offsetHeight * 2;
+  vibrationCtx.clearRect(0, 0, w, h);
+  
+  vibrationCtx.strokeStyle = '#3a2a1a';
+  vibrationCtx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    vibrationCtx.beginPath();
+    vibrationCtx.moveTo(0, h * i / 4);
+    vibrationCtx.lineTo(w, h * i / 4);
+    vibrationCtx.stroke();
+  }
+  vibrationCtx.beginPath();
+  vibrationCtx.moveTo(w / 2, 0);
+  vibrationCtx.lineTo(w / 2, h);
+  vibrationCtx.stroke();
+  
+  if (animationState !== 'shaking' && animationState !== 'settling') return;
+  
+  const points = 100;
+  const intensity = currentParams.shake_intensity || 0.3;
+  const freq = parseFloat(document.getElementById('vibrationFreq').value);
+  const amp = parseFloat(document.getElementById('vibrationAmp').value);
+  const ratio = parseFloat(document.getElementById('vibrationRatio').value);
+  
+  vibrationCtx.strokeStyle = '#d4a428';
+  vibrationCtx.lineWidth = 2;
+  vibrationCtx.beginPath();
+  
+  for (let i = 0; i <= points; i++) {
+    const t = (i / points) * 2 * Math.PI * 2 + Date.now() / 1000 * freq;
+    let y;
+    if (vibrationMode === 'sine') {
+      y = Math.sin(t) * amp * intensity;
+    } else if (vibrationMode === 'random') {
+      y = (Math.sin(t * 1.3) + Math.cos(t * 0.7)) * amp * intensity * 0.5;
+    } else if (vibrationMode === 'pulse') {
+      const pulse = Math.abs(Math.sin(t)) > 0.7 ? 1 : 0;
+      y = Math.sin(t * 2) * pulse * amp * intensity;
+    } else {
+      y = customVibration.y;
+    }
+    
+    const px = (i / points) * w;
+    const py = h / 2 + (y / 15) * (h / 2 - 10);
+    
+    if (i === 0) vibrationCtx.moveTo(px, py);
+    else vibrationCtx.lineTo(px, py);
+  }
+  vibrationCtx.stroke();
+  
+  vibrationCtx.strokeStyle = '#4a8a8a';
+  vibrationCtx.lineWidth = 1.5;
+  vibrationCtx.beginPath();
+  for (let i = 0; i <= points; i++) {
+    const t = (i / points) * 2 * Math.PI * 2 + Date.now() / 1000 * freq;
+    let x;
+    if (vibrationMode === 'sine') {
+      x = Math.cos(t * 0.7) * (amp / ratio) * intensity;
+    } else if (vibrationMode === 'random') {
+      x = (Math.cos(t * 1.1) + Math.sin(t * 0.9)) * (amp / ratio) * intensity * 0.5;
+    } else if (vibrationMode === 'pulse') {
+      const pulse = Math.abs(Math.sin(t)) > 0.7 ? 1 : 0;
+      x = Math.cos(t * 1.4) * pulse * (amp / ratio) * intensity;
+    } else {
+      x = customVibration.x;
+    }
+    
+    const px = (i / points) * w;
+    const py = h / 2 + (x / 15) * (h / 2 - 10);
+    
+    if (i === 0) vibrationCtx.moveTo(px, py);
+    else vibrationCtx.lineTo(px, py);
+  }
+  vibrationCtx.stroke();
+}
+
+function drawUniformityChart() {
+  const w = uniformityChart.width = uniformityChart.offsetWidth * 2;
+  const h = uniformityChart.height = uniformityChart.offsetHeight * 2;
+  uniformityCtx.clearRect(0, 0, w, h);
+  
+  uniformityCtx.fillStyle = '#1a1210';
+  uniformityCtx.fillRect(0, 0, w, h);
+  
+  uniformityCtx.strokeStyle = '#2a1a10';
+  uniformityCtx.lineWidth = 1;
+  for (let i = 1; i < 5; i++) {
+    uniformityCtx.beginPath();
+    uniformityCtx.moveTo(0, h * i / 5);
+    uniformityCtx.lineTo(w, h * i / 5);
+    uniformityCtx.stroke();
+  }
+  
+  if (realtimeMetrics.length < 2) return;
+  
+  const maxPoints = 200;
+  const data = realtimeMetrics.slice(-maxPoints);
+  const step = w / (maxPoints - 1);
+  
+  function drawLine(dataKey, color) {
+    uniformityCtx.strokeStyle = color;
+    uniformityCtx.lineWidth = 2;
+    uniformityCtx.beginPath();
+    let started = false;
+    for (let i = 0; i < data.length; i++) {
+      const val = data[i][dataKey];
+      if (val === undefined || val === null) continue;
+      const px = i * step;
+      const py = h - (val / 100) * (h - 10) - 5;
+      if (!started) {
+        uniformityCtx.moveTo(px, py);
+        started = true;
+      } else {
+        uniformityCtx.lineTo(px, py);
+      }
+    }
+    uniformityCtx.stroke();
+  }
+  
+  drawLine('uniformityIndex', '#d4a428');
+  drawLine('vibrationUniformity', '#4a8a8a');
+  drawLine('uniformity', '#8a4a4a');
+  
+  if (data.length > 0) {
+    const last = data[data.length - 1];
+    uniformityCtx.fillStyle = '#d4a428';
+    uniformityCtx.fillRect(w - 80, 8, 10, 3);
+    uniformityCtx.fillStyle = '#a89060';
+    uniformityCtx.font = '18px SimSun';
+    uniformityCtx.fillText(last.uniformityIndex?.toFixed(1) || '--', w - 65, 15);
+  }
+}
+
+function updatePhaseIndicator() {
+  const phases = ['descending', 'settling', 'shaking', 'lifting', 'complete'];
+  const currentIdx = phases.indexOf(animationState);
+  
+  document.querySelectorAll('.phase-step').forEach((el, idx) => {
+    el.classList.remove('active', 'done');
+    if (idx < currentIdx) {
+      el.classList.add('done');
+    } else if (idx === currentIdx) {
+      el.classList.add('active');
+    }
+  });
+}
+
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.includes(
+      view === 'simulation' ? '工艺模拟' : 
+      view === 'analysis' ? '数据分析' : '古法参考'
+    ));
+  });
+  
+  document.getElementById('simulationView').classList.toggle('hidden', view !== 'simulation');
+  document.getElementById('analysisView').classList.toggle('hidden', view !== 'analysis');
+  document.getElementById('referencesView').classList.toggle('hidden', view !== 'references');
+  
+  if (view === 'analysis') {
+    loadTrendAnalysis(20);
+    loadComparisonSelector();
+  } else if (view === 'references') {
+    loadReferences();
+  }
+}
+
+function toggleCollapse(el) {
+  el.classList.toggle('collapsed');
+  const content = el.nextElementSibling;
+  if (el.classList.contains('collapsed')) {
+    content.style.maxHeight = '0';
+  } else {
+    content.style.maxHeight = content.scrollHeight + 'px';
+  }
+}
+
+function switchHistoryTab(tab) {
+  currentHistoryTab = tab;
+  document.querySelectorAll('.history-tabs .tab').forEach(t => {
+    t.classList.toggle('active', t.textContent.includes(tab === 'crafts' ? '工艺' : '快照'));
+  });
+  document.getElementById('snapshotDetail').style.display = 'none';
+  if (tab === 'crafts') {
+    loadHistory();
+  } else {
+    loadSnapshots();
+  }
+}
+
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast toast-${type} show`;
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+function initPulpFibers() {
+  fibers = [];
+  const count = Math.floor(currentParams.concentration * 800);
+  for (let i = 0; i < count; i++) {
+    fibers.push({
+      x: VAT.x + 20 + Math.random() * (VAT.w - 40),
+      y: VAT.y + 30 + Math.random() * (VAT.h - 60),
+      len: 4 + Math.random() * 10,
+      angle: Math.random() * Math.PI,
+      drift: {x:(Math.random()-0.5)*0.3, y:(Math.random()-0.5)*0.2},
+      opacity: 0.4 + Math.random() * 0.4,
+      settled: false,
+      settling: false,
+      settleTarget: {x:0, y:0},
+      thickness: 0.5 + Math.random() * 1.5
+    });
+  }
+  document.getElementById('fiberCount').textContent = fibers.length;
+}
+
+function drawVat(ctx) {
+  const g = ctx.createLinearGradient(VAT.x, VAT.y, VAT.x, VAT.y + VAT.h);
+  g.addColorStop(0, '#5a3a1a');
+  g.addColorStop(0.1, '#7a5a2a');
+  g.addColorStop(0.9, '#7a5a2a');
+  g.addColorStop(1, '#4a2a0a');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(VAT.x + 10, VAT.y);
+  ctx.lineTo(VAT.x + VAT.w - 10, VAT.y);
+  ctx.quadraticCurveTo(VAT.x + VAT.w, VAT.y, VAT.x + VAT.w, VAT.y + 10);
+  ctx.lineTo(VAT.x + VAT.w, VAT.y + VAT.h - 10);
+  ctx.quadraticCurveTo(VAT.x + VAT.w, VAT.y + VAT.h, VAT.x + VAT.w - 10, VAT.y + VAT.h);
+  ctx.lineTo(VAT.x + 10, VAT.y + VAT.h);
+  ctx.quadraticCurveTo(VAT.x, VAT.y + VAT.h, VAT.x, VAT.y + VAT.h - 10);
+  ctx.lineTo(VAT.x, VAT.y + 10);
+  ctx.quadraticCurveTo(VAT.x, VAT.y, VAT.x + 10, VAT.y);
+  ctx.fill();
+
+  ctx.strokeStyle = '#8b6914';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.strokeStyle = '#6a4a14';
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    const ry = VAT.y + i * (VAT.h / 4);
+    ctx.beginPath();
+    ctx.moveTo(VAT.x + 8, ry);
+    ctx.lineTo(VAT.x + VAT.w - 8, ry);
+    ctx.stroke();
+  }
+}
+
+function drawPulpWater(ctx) {
+  const waterY = VAT.y + 15;
+  const waterH = VAT.h - 25;
+
+  const g = ctx.createLinearGradient(VAT.x, waterY, VAT.x, waterY + waterH);
+  const conc = currentParams.concentration || 0.5;
+  const turbidity = Math.min(0.95, conc * 0.5 + 0.2);
+  g.addColorStop(0, `rgba(180,160,120,${turbidity})`);
+  g.addColorStop(0.3, `rgba(160,140,100,${turbidity + 0.05})`);
+  g.addColorStop(0.7, `rgba(140,120,80,${turbidity + 0.1})`);
+  g.addColorStop(1, `rgba(120,100,60,${Math.min(1, turbidity + 0.15)})`);
+
+  ctx.fillStyle = g;
+  ctx.fillRect(VAT.x + 5, waterY, VAT.w - 10, waterH);
+
+  const time = Date.now() / 1000;
+  for (let i = 0; i < 3; i++) {
+    ctx.strokeStyle = `rgba(200,180,140,${0.08 + i * 0.03})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = VAT.x + 10; x < VAT.x + VAT.w - 10; x += 3) {
+      const wave = Math.sin((x + time * 30 + i * 40) * 0.02) * 3 +
+                   Math.sin((x + time * 20) * 0.04) * 2;
+      const yy = waterY + wave + 5 + i * 15;
+      if (x === VAT.x + 10) ctx.moveTo(x, yy);
+      else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+}
+
+function drawFibers(ctx) {
+  for (const f of fibers) {
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.angle);
+    ctx.strokeStyle = `rgba(220,200,160,${f.opacity})`;
+    ctx.lineWidth = f.thickness;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-f.len/2, 0);
+    ctx.lineTo(f.len/2, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawBambooScreen(ctx) {
+  const bx = (mainCanvas.width - BAMBOO_W) / 2 + shakeOffset.x;
+  const by = bambooY + shakeOffset.y;
+
+  ctx.save();
+  ctx.translate(bx + BAMBOO_W/2, by + BAMBOO_H/2);
+  ctx.rotate(bambooAngle * Math.PI / 180);
+  ctx.translate(-(bx + BAMBOO_W/2), -(by + BAMBOO_H/2));
+
+  const frameG = ctx.createLinearGradient(bx, by - 4, bx, by + BAMBOO_H + 4);
+  frameG.addColorStop(0, '#c4a428');
+  frameG.addColorStop(0.5, '#a88820');
+  frameG.addColorStop(1, '#8a6a14');
+  ctx.fillStyle = frameG;
+  ctx.fillRect(bx - 12, by - 4, BAMBOO_W + 24, BAMBOO_H + 8);
+
+  ctx.strokeStyle = '#6a4a0a';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(bx - 12, by - 4, BAMBOO_W + 24, BAMBOO_H + 8);
+
+  ctx.strokeStyle = '#9a7a1a';
+  ctx.lineWidth = 1;
+  const stripW = 6;
+  for (let x = bx; x < bx + BAMBOO_W; x += stripW) {
+    ctx.beginPath();
+    ctx.moveTo(x, by);
+    ctx.lineTo(x, by + BAMBOO_H);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#d4b438';
+  ctx.fillRect(bx - 16, by - 6, 10, BAMBOO_H + 12);
+  ctx.fillRect(bx + BAMBOO_W + 6, by - 6, 10, BAMBOO_H + 12);
+  ctx.strokeStyle = '#8a6a14';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(bx - 16, by - 6, 10, BAMBOO_H + 12);
+  ctx.strokeRect(bx + BAMBOO_W + 6, by - 6, 10, BAMBOO_H + 12);
+
+  ctx.restore();
+}
+
+function drawDrips(ctx) {
+  for (const d of dripParticles) {
+    ctx.fillStyle = `rgba(160,140,100,${d.opacity})`;
+    ctx.beginPath();
+    ctx.ellipse(d.x, d.y, 2, 4, 0, 0, Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function drawRipples(ctx) {
+  for (const r of waterRipples) {
+    ctx.strokeStyle = `rgba(200,180,140,${r.opacity})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(r.x, r.y, r.radius, r.radius * 0.3, 0, 0, Math.PI*2);
+    ctx.stroke();
+  }
+}
+
+function drawScene() {
+  mainCtx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+
+  const bgG = mainCtx.createRadialGradient(360, 260, 50, 360, 260, 400);
+  bgG.addColorStop(0, '#2a1e14');
+  bgG.addColorStop(1, '#0d0a07');
+  mainCtx.fillStyle = bgG;
+  mainCtx.fillRect(0, 0, mainCanvas.width, mainCanvas.height);
+
+  drawVat(mainCtx);
+  drawPulpWater(mainCtx);
+  drawRipples(mainCtx);
+
+  const waterSurface = VAT.y + 20;
+  const bambooBottom = bambooY + BAMBOO_H + shakeOffset.y;
+
+  if (bambooBottom < waterSurface || animationState === 'idle') {
+    drawFibers(mainCtx);
+  } else {
+    mainCtx.save();
+    mainCtx.beginPath();
+    mainCtx.rect(VAT.x + 5, VAT.y + 15, VAT.w - 10, VAT.h - 25);
+    mainCtx.clip();
+    drawFibers(mainCtx);
+    mainCtx.restore();
+  }
+
+  drawBambooScreen(mainCtx);
+  drawDrips(mainCtx);
+
+  drawLabels(mainCtx);
+}
+
+function drawLabels(ctx) {
+  ctx.font = '12px SimSun, serif';
+  ctx.fillStyle = '#8a7a5a';
+  ctx.textAlign = 'center';
+  ctx.fillText('纸浆槽', VAT.x + VAT.w/2, VAT.y + VAT.h + 20);
+
+  if (animationState === 'idle') {
+    ctx.fillStyle = '#a89060';
+    ctx.fillText('← 调节参数后点击"开始抄纸" →', mainCanvas.width/2, mainCanvas.height - 15);
+  }
+
+  ctx.fillStyle = '#6a5a3a';
+  ctx.textAlign = 'left';
+  ctx.font = '11px SimSun, serif';
+  const t = currentParams.technique || 'horizontal';
+  const names = {horizontal:'平抄法', diagonal:'斜抄法', scoop:'舀抄法'};
+  ctx.fillText('手法: ' + names[t], 15, 20);
+  ctx.fillText('浓度: ' + (currentParams.concentration || 0.5).toFixed(2) + '%', 15, 36);
+}
+
+function updateFiberPhysics(dt) {
+  const waterSurface = VAT.y + 20;
+  const bambooBottom = bambooY + BAMBOO_H + shakeOffset.y;
+  const bambooCenterX = mainCanvas.width / 2 + shakeOffset.x;
+  const bambooTopY = bambooY + shakeOffset.y;
+
+  for (const f of fibers) {
+    if (f.settled) continue;
+
+    if (f.settling) {
+      const dx = f.settleTarget.x - f.x;
+      const dy = f.settleTarget.y - f.y;
+      f.x += dx * 0.08;
+      f.y += dy * 0.08;
+      f.opacity = Math.max(0.2, f.opacity - 0.002);
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
+        f.settled = true;
+        const gridSize = papermakingModel ? papermakingModel.GRID_SIZE : 40;
+        const gx = Math.floor((f.x - VAT.x) / VAT.w * gridSize);
+        const gy = Math.floor((f.y - VAT.y) / VAT.h * gridSize);
+        if (gx >= 0 && gx < gridSize && gy >= 0 && gy < gridSize) {
+          fiberGrid[gy][gx] += f.thickness * 0.5;
+        }
+      }
+      continue;
+    }
+
+    const shakeInt = currentParams.shake_intensity || 0.3;
+    const clumpEffect = (1 - shakeInt * 0.9);
+
+    for (const center of clumpCenters) {
+      const dx = center.x - f.x;
+      const dy = center.y - f.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < center.radius && dist > 0) {
+        const influence = (1 - dist / center.radius) * center.strength * clumpEffect;
+        f.x += (dx / dist) * influence * 0.3;
+        f.y += (dy / dist) * influence * 0.2;
+      }
+    }
+
+    const turbulence = 0.05 + shakeInt * 0.15;
+    f.x += f.drift.x + Math.sin(Date.now()/1000 + f.x * 0.01) * turbulence;
+    f.y += f.drift.y + Math.cos(Date.now()/800 + f.y * 0.01) * turbulence * 0.8;
+    f.angle += (Math.random() - 0.5) * 0.02;
+
+    if (f.x < VAT.x + 10) { f.x = VAT.x + 10; f.drift.x *= -0.5; }
+    if (f.x > VAT.x + VAT.w - 10) { f.x = VAT.x + VAT.w - 10; f.drift.x *= -0.5; }
+    if (f.y < waterSurface) { f.y = waterSurface; f.drift.y *= -0.5; }
+    if (f.y > VAT.y + VAT.h - 10) { f.y = VAT.y + VAT.h - 10; f.drift.y *= -0.5; }
+
+    if (bambooBottom > waterSurface) {
+      const inBambooX = f.x > bambooCenterX - BAMBOO_W/2 && f.x < bambooCenterX + BAMBOO_W/2;
+      const nearBamboo = f.y > bambooTopY - 15 && f.y < bambooBottom + 5;
+
+      if (inBambooX && nearBamboo && animationState === 'lifting') {
+        const concentration = currentParams.concentration || 0.5;
+        const distFactor = (1 - Math.abs(f.y - bambooTopY) / 30);
+        const catchProb = concentration * 0.08 * distFactor * (1 + shakeInt * 0.3);
+        if (Math.random() < catchProb) {
+          f.settling = true;
+          let targetX, targetY;
+          if (clumpEffect > 0.3 && clumpCenters.length > 0) {
+            let nearestDist = Infinity;
+            let nearestCenter = null;
+            for (const center of clumpCenters) {
+              const d = Math.sqrt((center.x - f.x)**2 + (center.y - f.y)**2);
+              if (d < nearestDist) {
+                nearestDist = d;
+                nearestCenter = center;
+              }
+            }
+            if (nearestCenter && Math.random() < clumpEffect * 0.7) {
+              targetX = nearestCenter.x + (Math.random() - 0.5) * 30;
+              targetY = bambooTopY + Math.random() * 3;
+            } else {
+              targetX = f.x + (Math.random() - 0.5) * 20;
+              targetY = bambooTopY + Math.random() * 3;
+            }
+          } else {
+            targetX = bambooCenterX - BAMBOO_W/2 + Math.random() * BAMBOO_W;
+            targetY = bambooTopY + Math.random() * 3;
+          }
+          f.settleTarget = {
+            x: Math.max(bambooCenterX - BAMBOO_W/2, Math.min(bambooCenterX + BAMBOO_W/2, targetX)),
+            y: targetY
+          };
+        }
+      }
+    }
+
+    if (shakeOffset.x !== 0 || shakeOffset.y !== 0) {
+      f.x += shakeOffset.x * 0.2;
+      f.y += shakeOffset.y * 0.08;
+    }
+  }
+}
+
+function updateDrips(dt) {
+  for (let i = dripParticles.length - 1; i >= 0; i--) {
+    const d = dripParticles[i];
+    d.y += d.vy;
+    d.vy += 0.15;
+    d.opacity -= 0.008;
+    if (d.opacity <= 0 || d.y > VAT.y + VAT.h) {
+      dripParticles.splice(i, 1);
+    }
+  }
+}
+
+function updateRipples(dt) {
+  for (let i = waterRipples.length - 1; i >= 0; i--) {
+    const r = waterRipples[i];
+    r.radius += 0.8;
+    r.opacity -= 0.012;
+    if (r.opacity <= 0) {
+      waterRipples.splice(i, 1);
+    }
+  }
+}
+
+function startPapermaking() {
+  if (animationState !== 'idle') return;
+  updateParam();
+  
+  papermakingModel = new AncientPapermakingModel(currentParams);
+  fibers = papermakingModel.initializeFibers(VAT);
+  clumpCenters = papermakingModel.initializeClumpCenters(VAT, BAMBOO_W);
+  papermakingModel.resetGrid();
+  fiberGrid = papermakingModel.fiberGrid;
+  
+  animationState = 'descending';
+  animProgress = 0;
+  bambooY = -80;
+  bambooAngle = currentParams.angle || 15;
+  phaseTimer = 0;
+  lastTime = Date.now();
+  dripParticles = [];
+  waterRipples = [];
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('phaseLabel').textContent = '入帘';
+  document.getElementById('animState').textContent = '状态：抄纸中...';
+}
+
+function resetSimulation() {
+  animationState = 'idle';
+  bambooY = -80;
+  bambooAngle = 0;
+  papermakingModel = new AncientPapermakingModel(currentParams);
+  fibers = papermakingModel.fibers;
+  fiberGrid = papermakingModel.fiberGrid;
+  clumpCenters = papermakingModel.clumpCenters;
+  dripParticles = [];
+  waterRipples = [];
+  shakeOffset = {x:0, y:0};
+  animProgress = 0;
+  phaseTimer = 0;
+  currentMetrics = null;
+  realtimeMetrics = [];
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('phaseLabel').textContent = '待命';
+  document.getElementById('animState').textContent = '状态：就绪';
+  document.getElementById('fiberCount').textContent = '0';
+  document.getElementById('waterContent').textContent = '100%';
+  document.getElementById('capturedCount').textContent = '0';
+  document.getElementById('vibrationEnergyVal').textContent = '0.00';
+  document.getElementById('totalVibrationEnergyVal').textContent = '0.00';
+  document.getElementById('metricUniformity').textContent = '--';
+  document.getElementById('metricThickness').textContent = '--';
+  document.getElementById('metricGrade').textContent = '--';
+  document.getElementById('metricVibration').textContent = '--';
+  ['cardUniformity', 'cardThickness', 'cardVibration'].forEach(id => {
+    document.getElementById(id)?.classList.remove('good', 'warn', 'poor');
+  });
+  updatePhaseIndicator();
+}
+
+function updateAnimation() {
+  const now = Date.now();
+  let dt = (now - lastTime) / 1000;
+  lastTime = now;
+  
+  if (dt <= 0 || dt > 1 || isNaN(dt)) {
+    dt = 0.016;
+  }
+
+  const speed = currentParams.speed || 0.5;
+  const depth = currentParams.dip_depth || 0.6;
+  const technique = currentParams.technique || 'horizontal';
+  const shakeInt = currentParams.shake_intensity || 0.3;
+
+  const targetY = VAT.y + 20 + depth * (VAT.h - 60);
+  const waterSurface = VAT.y + 20;
+
+  switch(animationState) {
+    case 'descending': {
+      let descSpeed = 1.5 + speed * 2;
+      if (technique === 'scoop') descSpeed *= 1.3;
+
+      bambooY += descSpeed;
+      if (technique === 'diagonal') {
+        bambooAngle = currentParams.angle * (1 - bambooY / targetY * 0.5);
+      } else if (technique === 'horizontal') {
+        bambooAngle *= 0.95;
+      } else {
+        bambooAngle = currentParams.angle * (1 - bambooY / targetY * 0.3);
+      }
+
+      if (bambooY + BAMBOO_H >= waterSurface && Math.random() < 0.1) {
+        waterRipples.push({
+          x: mainCanvas.width/2 + (Math.random()-0.5) * BAMBOO_W * 0.6,
+          y: waterSurface,
+          radius: 5 + Math.random() * 10,
+          opacity: 0.3 + Math.random() * 0.2
+        });
+      }
+
+      if (bambooY >= targetY) {
+        bambooY = targetY;
+        animationState = 'settling';
+        phaseTimer = 0;
+        document.getElementById('phaseLabel').textContent = '沉浆';
+        updatePhaseIndicator();
+      }
+      break;
+    }
+
+    case 'settling': {
+      phaseTimer += dt;
+      bambooAngle = currentParams.angle * Math.max(0, 1 - phaseTimer / 2) * 0.3;
+
+      if (shakeInt > 0.1) {
+        calculateVibration(phaseTimer * 0.5, dt);
+      }
+
+      if (phaseTimer > 1.5 + shakeInt * 0.5) {
+        animationState = 'shaking';
+        phaseTimer = 0;
+        document.getElementById('phaseLabel').textContent = '荡料';
+        updatePhaseIndicator();
+      }
+      break;
+    }
+
+    case 'shaking': {
+      phaseTimer += dt;
+      calculateVibration(phaseTimer, dt);
+
+      if (phaseTimer % 0.5 < dt && Math.random() < 0.3) {
+        waterRipples.push({
+          x: mainCanvas.width/2 + (Math.random()-0.5) * 200,
+          y: waterSurface,
+          radius: 10 + Math.random() * 20,
+          opacity: 0.2 + Math.random() * 0.15
+        });
+      }
+
+      if (phaseTimer > 2.0 + shakeInt) {
+        shakeOffset = {x:0, y:0};
+        animationState = 'lifting';
+        phaseTimer = 0;
+        document.getElementById('phaseLabel').textContent = '起帘';
+        updatePhaseIndicator();
+      }
+      break;
+    }
+
+    case 'lifting': {
+      phaseTimer += dt;
+      let liftSpeed = 1.0 + speed * 1.5;
+      if (technique === 'scoop') liftSpeed *= 0.7;
+
+      bambooY -= liftSpeed;
+      bambooAngle = (currentParams.angle || 15) * Math.min(1, phaseTimer * 0.5) * 0.3;
+
+      if (bambooY + BAMBOO_H < waterSurface && Math.random() < 0.15) {
+        dripParticles.push({
+          x: mainCanvas.width/2 + (Math.random()-0.5) * BAMBOO_W * 0.8,
+          y: bambooY + BAMBOO_H,
+          vy: 0.5 + Math.random() * 1.5,
+          opacity: 0.5 + Math.random() * 0.3
+        });
+      }
+
+      const waterRatio = Math.max(0, 1 - phaseTimer * 0.3);
+      document.getElementById('waterContent').textContent = Math.round(waterRatio * 100) + '%';
+
+      if (bambooY < -30) {
+        bambooY = -80;
+        animationState = 'complete';
+        shakeOffset = {x:0, y:0};
+        document.getElementById('phaseLabel').textContent = '完成';
+        document.getElementById('animState').textContent = '状态：抄纸完成';
+        document.getElementById('btnStart').disabled = false;
+        updatePhaseIndicator();
+        calculateMetrics();
+      }
+      break;
+    }
+  }
+
+  if (papermakingModel) {
+    papermakingModel.addVibrationEnergy(shakeOffset, dt);
+  }
+  
+  if (animationState !== 'idle' && animationState !== 'complete') {
+    collectRealtimeMetrics();
+  }
+  
+  updateFiberPhysics(dt);
+  updateDrips(dt);
+  updateRipples(dt);
+  
+  document.getElementById('vibrationEnergyVal').textContent = 
+    (Math.sqrt(shakeOffset.x**2 + shakeOffset.y**2)).toFixed(2);
+  document.getElementById('totalVibrationEnergyVal').textContent = 
+    (papermakingModel?.totalVibrationEnergy || 0).toFixed(2);
+  document.getElementById('capturedCount').textContent = 
+    papermakingModel?.capturedFibers?.length || 0;
+}
+
+function collectRealtimeMetrics() {
+  if (!papermakingModel) return;
+  
+  const tempGrid = JSON.parse(JSON.stringify(papermakingModel.fiberGrid));
+  let totalFiber = 0;
+  let cellCount = 0;
+  for (let y = 0; y < tempGrid.length; y++) {
+    for (let x = 0; x < tempGrid[y].length; x++) {
+      totalFiber += tempGrid[y][x];
+      cellCount++;
+    }
+  }
+  
+  const avgFiber = totalFiber / cellCount;
+  let variance = 0;
+  for (let y = 0; y < tempGrid.length; y++) {
+    for (let x = 0; x < tempGrid[y].length; x++) {
+      variance += (tempGrid[y][x] - avgFiber) ** 2;
+    }
+  }
+  variance /= cellCount;
+  const stdDev = Math.sqrt(variance);
+  const cv = avgFiber > 0 ? stdDev / avgFiber : 1;
+  const baseUniformity = Math.max(0, Math.min(100, 100 - cv * 60));
+  
+  const shakeInt = currentParams.shake_intensity || 0.3;
+  const energyBonus = Math.min(30, (papermakingModel.totalVibrationEnergy || 0) * 0.5);
+  const vibrationUniformity = baseUniformity * 0.7 + (shakeInt * 30 + energyBonus) * 0.3;
+  const uniformity = Math.max(0, Math.min(100, baseUniformity + shakeInt * 25));
+  
+  const capturedCount = papermakingModel.capturedFibers?.length || 0;
+  let orientationScore = 50;
+  if (capturedCount >= 10) {
+    const angles = papermakingModel.capturedFibers.map(f => f.angle);
+    const avgAngle = angles.reduce((a, b) => a + b, 0) / angles.length;
+    let dirVar = 0;
+    for (const a of angles) dirVar += (a - avgAngle) ** 2;
+    dirVar /= angles.length;
+    const normVar = Math.min(1, dirVar / (Math.PI ** 2));
+    orientationScore = Math.max(0, 100 - normVar * 100);
+  }
+  
+  const clumpCount = papermakingModel.clumpCenters?.length || 0;
+  let clumpScore = 0;
+  if (clumpCount > 0) {
+    let clumpInfluence = 0;
+    for (const center of papermakingModel.clumpCenters) {
+      clumpInfluence += center.strength * center.radius / 100;
+    }
+    clumpScore = Math.min(100, clumpInfluence * 10 * (1 - shakeInt));
+  }
+  
+  const uniformityIndex = uniformity * 0.4 + 
+                         vibrationUniformity * 0.3 +
+                         orientationScore * 0.15 +
+                         (100 - clumpScore) * 0.15;
+  
+  realtimeMetrics.push({
+    uniformity,
+    uniformityIndex,
+    vibrationUniformity,
+    orientationScore,
+    clumpScore,
+    capturedCount,
+    timestamp: Date.now()
+  });
+  
+  if (realtimeMetrics.length > 500) {
+    realtimeMetrics = realtimeMetrics.slice(-500);
+  }
+}
+
+function calculateMetrics() {
+  fiberGrid = papermakingModel.fiberGrid;
+  const metrics = papermakingModel.calculateMetrics();
+  currentMetrics = metrics;
+
+  document.getElementById('metricUniformity').textContent = metrics.uniformityIndex.toFixed(1);
+  document.getElementById('metricThickness').textContent = metrics.thickness.toFixed(1);
+  document.getElementById('metricGrade').textContent = metrics.grade;
+  document.getElementById('metricVibration').textContent = metrics.vibrationUniformity.toFixed(1);
+  
+  updateMetricCard('cardUniformity', metrics.uniformityIndex);
+  updateMetricCard('cardThickness', metrics.thickness > 50 ? 80 : metrics.thickness);
+  updateMetricCard('cardVibration', metrics.vibrationUniformity);
+
+  drawPaperPreview(metrics.uniformityIndex, metrics.thickness);
+
+  return metrics;
+}
+
+function updateMetricCard(id, value) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('good', 'warn', 'poor');
+  if (value >= 70) el.classList.add('good');
+  else if (value >= 50) el.classList.add('warn');
+  else el.classList.add('poor');
+}
+
+function drawPaperPreview(uniformity, thickness) {
+  const w = paperCanvas.width;
+  const h = paperCanvas.height;
+  const gridSize = papermakingModel.GRID_SIZE || 40;
+  paperCtx.clearRect(0, 0, w, h);
+
+  const baseR = 230, baseG = 215, baseB = 180;
+  paperCtx.fillStyle = `rgb(${baseR},${baseG},${baseB})`;
+  paperCtx.fillRect(0, 0, w, h);
+
+  const cellW = w / gridSize;
+  const cellH = h / gridSize;
+
+  for (let y = 0; y < gridSize; y++) {
+    for (let x = 0; x < gridSize; x++) {
+      const v = fiberGrid[y]?.[x] || 0;
+      if (v > 0) {
+        const density = Math.min(1, v / 5);
+        const darken = density * 40;
+        paperCtx.fillStyle = `rgb(${baseR - darken},${baseG - darken},${baseB - darken * 0.8})`;
+        paperCtx.fillRect(x * cellW, y * cellH, cellW + 0.5, cellH + 0.5);
+      }
+    }
+  }
+
+  for (let i = 0; i < 200; i++) {
+    const px = Math.random() * w;
+    const py = Math.random() * h;
+    const gx = Math.floor(px / cellW);
+    const gy = Math.floor(py / cellH);
+    const localDensity = (gx < gridSize && gy < gridSize) ? (fiberGrid[gy]?.[gx] || 0) : 0;
+    if (Math.random() < 0.3 + localDensity * 0.1) {
+      paperCtx.strokeStyle = `rgba(180,160,120,${0.1 + Math.random() * 0.15})`;
+      paperCtx.lineWidth = 0.5;
+      const flen = 3 + Math.random() * 6;
+      paperCtx.beginPath();
+      paperCtx.moveTo(px, py);
+      paperCtx.lineTo(px + Math.cos(Math.random() * Math.PI) * flen, py + Math.sin(Math.random() * Math.PI) * flen);
+      paperCtx.stroke();
+    }
+  }
+
+  paperCtx.strokeStyle = '#8b6914';
+  paperCtx.lineWidth = 2;
+  paperCtx.strokeRect(1, 1, w - 2, h - 2);
+
+  paperCtx.fillStyle = 'rgba(26,18,16,0.7)';
+  paperCtx.fillRect(5, 5, 120, 50);
+  paperCtx.font = '11px SimSun, serif';
+  paperCtx.fillStyle = '#f0d878';
+  paperCtx.fillText(`匀度指数: ${uniformity.toFixed(1)}`, 10, 20);
+  paperCtx.fillText(`厚度: ${thickness.toFixed(1)}μm`, 10, 34);
+  if (currentMetrics) {
+    paperCtx.fillText(`振动匀度: ${currentMetrics.vibrationUniformity.toFixed(1)}`, 10, 48);
+  }
+}
+
+function openSaveDialog() {
+  if (!currentParams.concentration) {
+    showToast('请先进行一次抄纸操作', 'error');
+    return;
+  }
+  document.getElementById('saveDialog').style.display = 'flex';
+  document.getElementById('craftName').value = '';
+  document.getElementById('craftName').focus();
+}
+
+function closeSaveDialog() {
+  document.getElementById('saveDialog').style.display = 'none';
+}
+
+async function confirmSave() {
+  const name = document.getElementById('craftName').value.trim() || '未命名工艺';
+  try {
+    const res = await fetch('/api/crafts', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        name,
+        concentration: currentParams.concentration,
+        technique: currentParams.technique,
+        speed: currentParams.speed,
+        angle: currentParams.angle,
+        dip_depth: currentParams.dip_depth,
+        shake_intensity: currentParams.shake_intensity
+      })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      currentCraftId = data.id;
+      showToast('工艺参数已保存', 'success');
+      closeSaveDialog();
+      loadHistory();
+    } else {
+      showToast('保存失败: ' + data.error, 'error');
+    }
+  } catch(e) {
+    showToast('网络错误', 'error');
+  }
+}
+
+async function saveSnapshot() {
+  if (!currentParams.concentration || !currentMetrics) {
+    showToast('请先完成一次抄纸操作', 'error');
+    return;
+  }
+  const metrics = currentMetrics;
+  const imgData = paperCanvas.toDataURL('image/png');
+  try {
+    const res = await fetch('/api/snapshots', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        craft_id: currentCraftId || 0,
+        uniformity: metrics.uniformity,
+        uniformity_index: metrics.uniformityIndex,
+        vibration_uniformity: metrics.vibrationUniformity,
+        clump_degree: metrics.clumpDegree,
+        fiber_orientation: metrics.fiberOrientation,
+        total_vibration_energy: metrics.totalVibrationEnergy,
+        thickness: metrics.thickness,
+        fiber_density: metrics.fiberDensity,
+        fiber_data: JSON.stringify(fiberGrid),
+        snapshot_image: imgData
+      })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showToast('湿纸快照已保存', 'success');
+    } else {
+      showToast('保存失败: ' + data.error, 'error');
+    }
+  } catch(e) {
+    showToast('网络错误', 'error');
+  }
+}
+
+function switchHistoryTab(tab) {
+  currentHistoryTab = tab;
+  document.getElementById('tabCrafts').className = tab === 'crafts' ? 'btn btn-primary' : 'btn btn-secondary';
+  document.getElementById('tabSnapshots').className = tab === 'snapshots' ? 'btn btn-primary' : 'btn btn-secondary';
+  document.getElementById('snapshotDetail').style.display = 'none';
+  if (tab === 'crafts') {
+    loadHistory();
+  } else {
+    loadSnapshots();
+  }
+}
+
+async function loadHistory() {
+  try {
+    const res = await fetch('/api/crafts');
+    const crafts = await res.json();
+    const list = document.getElementById('historyList');
+    list.innerHTML = '';
+    if (crafts.length === 0) {
+      list.innerHTML = '<div style="text-align:center;color:#6a5a3a;padding:20px">暂无工艺记录</div>';
+      return;
+    }
+    for (const c of crafts.slice(0, 10)) {
+      const names = {horizontal:'平抄法', diagonal:'斜抄法', scoop:'舀抄法'};
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.innerHTML = `
+        <div class="hi-name">${c.name}</div>
+        <div class="hi-meta">浓度:${c.concentration}% | ${names[c.technique] || c.technique} | 速度:${c.speed}</div>
+        <div class="hi-actions">
+          <button class="btn btn-secondary" onclick="loadCraft(${c.id})">加载</button>
+          <button class="btn btn-danger" onclick="deleteCraft(${c.id})">删除</button>
+        </div>
+      `;
+      list.appendChild(div);
+    }
+  } catch(e) {
+    console.error('加载历史失败', e);
+  }
+}
+
+async function loadSnapshots() {
+  try {
+    const res = await fetch('/api/snapshots');
+    currentSnapshots = await res.json();
+    const list = document.getElementById('historyList');
+    list.innerHTML = '';
+    if (currentSnapshots.length === 0) {
+      list.innerHTML = '<div style="text-align:center;color:#6a5a3a;padding:20px">暂无快照记录</div>';
+      return;
+    }
+    for (const s of currentSnapshots.slice(0, 10)) {
+      const grade = s.uniformity > 85 && s.thickness > 50 ? '上品' :
+                    s.uniformity > 70 ? '中上' :
+                    s.uniformity > 55 ? '中品' :
+                    s.uniformity > 40 ? '中下' : '下品';
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.style.cursor = 'pointer';
+      div.onclick = () => showSnapshotDetail(s.id);
+      div.innerHTML = `
+        <div class="hi-name">湿纸快照 #${s.id}</div>
+        <div class="hi-meta">匀度:${s.uniformity.toFixed(1)} | 厚度:${s.thickness.toFixed(1)}μm | 品质:${grade}</div>
+        <div class="hi-actions">
+          <button class="btn btn-secondary" onclick="event.stopPropagation(); showSnapshotDetail(${s.id})">查看</button>
+          <button class="btn btn-danger" onclick="event.stopPropagation(); deleteSnapshot(${s.id})">删除</button>
+        </div>
+      `;
+      list.appendChild(div);
+    }
+  } catch(e) {
+    console.error('加载快照失败', e);
+  }
+}
+
+async function showSnapshotDetail(id) {
+  try {
+    selectedSnapshotId = id;
+    const res = await fetch(`/api/snapshots/${id}`);
+    const s = await res.json();
+    if (!res.ok) throw new Error('加载失败');
+
+    const grade = s.uniformity_index > 85 && s.thickness > 50 ? '上品' :
+                  s.uniformity_index > 70 ? '中上' :
+                  s.uniformity_index > 55 ? '中品' :
+                  s.uniformity_index > 40 ? '中下' : '下品';
+
+    document.getElementById('detailGrade').textContent = grade;
+    document.getElementById('detailUniformityIndex').textContent = (s.uniformity_index || s.uniformity || 0).toFixed(1);
+    document.getElementById('detailUniformity').textContent = (s.uniformity || 0).toFixed(1);
+    document.getElementById('detailVibrationUniformity').textContent = (s.vibration_uniformity || 0).toFixed(1);
+    document.getElementById('detailOrientation').textContent = (s.fiber_orientation || 0).toFixed(1);
+    document.getElementById('detailClumpDegree').textContent = (s.clump_degree || 0).toFixed(1);
+    document.getElementById('detailThickness').textContent = (s.thickness || 0).toFixed(1) + 'μm';
+    document.getElementById('detailFiberDensity').textContent = (s.fiber_density || 0).toFixed(2);
+    document.getElementById('detailVibrationEnergy').textContent = (s.total_vibration_energy || 0).toFixed(2);
+    document.getElementById('detailTime').textContent = s.created_at;
+    document.getElementById('snapshotDetail').style.display = 'block';
+
+    if (s.fiber_data) {
+      try {
+        fiberGrid = JSON.parse(s.fiber_data);
+        if (s.snapshot_image) {
+          const img = new Image();
+          img.onload = () => {
+            paperCtx.clearRect(0, 0, paperCanvas.width, paperCanvas.height);
+            paperCtx.drawImage(img, 0, 0, paperCanvas.width, paperCanvas.height);
+          };
+          img.src = s.snapshot_image;
+        } else {
+          drawPaperPreview(s.uniformity_index || s.uniformity, s.thickness);
+        }
+      } catch(e) {
+        console.error('解析纤维数据失败', e);
+      }
+    }
+  } catch(e) {
+    showToast('加载快照详情失败', 'error');
+  }
+}
+
+function closeSnapshotDetail() {
+  document.getElementById('snapshotDetail').style.display = 'none';
+  selectedSnapshotId = null;
+}
+
+function loadSnapshot() {
+  if (!selectedSnapshotId) return;
+  const snap = currentSnapshots.find(s => s.id === selectedSnapshotId);
+  if (snap) {
+    document.getElementById('metricUniformity').textContent = snap.uniformity.toFixed(1);
+    document.getElementById('metricThickness').textContent = snap.thickness.toFixed(1);
+    const grade = snap.uniformity > 85 && snap.thickness > 50 ? '上品' :
+                  snap.uniformity > 70 ? '中上' :
+                  snap.uniformity > 55 ? '中品' :
+                  snap.uniformity > 40 ? '中下' : '下品';
+    document.getElementById('metricGrade').textContent = grade;
+    showToast('快照已加载到预览', 'success');
+  }
+}
+
+async function deleteSnapshot(id) {
+  try {
+    await fetch(`/api/snapshots/${id}`, {method:'DELETE'});
+    showToast('快照已删除', 'success');
+    if (selectedSnapshotId === id) {
+      closeSnapshotDetail();
+    }
+    loadSnapshots();
+  } catch(e) {
+    showToast('删除失败', 'error');
+  }
+}
+
+async function loadCraft(id) {
+  try {
+    const res = await fetch(`/api/crafts/${id}`);
+    const c = await res.json();
+    if (!res.ok) { showToast('加载失败', 'error'); return; }
+
+    currentCraftId = c.id;
+    document.getElementById('concentration').value = c.concentration;
+    document.getElementById('technique').value = c.technique;
+    document.getElementById('speed').value = c.speed;
+    document.getElementById('angle').value = c.angle;
+    document.getElementById('dipDepth').value = c.dip_depth;
+    document.getElementById('shakeIntensity').value = c.shake_intensity;
+    updateParam();
+    showToast('工艺参数已加载', 'success');
+  } catch(e) {
+    showToast('网络错误', 'error');
+  }
+}
+
+async function deleteCraft(id) {
+  try {
+    await fetch(`/api/crafts/${id}`, {method:'DELETE'});
+    showToast('已删除', 'success');
+    loadHistory();
+  } catch(e) {
+    showToast('删除失败', 'error');
+  }
+}
+
+async function loadTrendAnalysis(limit = 20) {
+  try {
+    const res = await fetch(`/api/snapshots/analysis/trend?limit=${limit}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    
+    drawTrendChart(data.trend);
+    displayTrendStats(data.stats);
+  } catch(e) {
+    console.error('加载趋势分析失败', e);
+    document.getElementById('trendStats').innerHTML = 
+      '<div class="empty-state">暂无足够数据进行趋势分析</div>';
+  }
+}
+
+function drawTrendChart(trendData) {
+  const w = trendChart.width = trendChart.offsetWidth * 2;
+  const h = trendChart.height = trendChart.offsetHeight * 2;
+  trendCtx.clearRect(0, 0, w, h);
+  
+  trendCtx.fillStyle = '#1a1210';
+  trendCtx.fillRect(0, 0, w, h);
+  
+  trendCtx.strokeStyle = '#2a1a10';
+  trendCtx.lineWidth = 1;
+  for (let i = 1; i < 5; i++) {
+    trendCtx.beginPath();
+    trendCtx.moveTo(0, h * i / 5);
+    trendCtx.lineTo(w, h * i / 5);
+    trendCtx.stroke();
+  }
+  
+  if (!trendData || trendData.length < 2) {
+    trendCtx.fillStyle = '#6a5a3a';
+    trendCtx.font = '24px SimSun';
+    trendCtx.textAlign = 'center';
+    trendCtx.fillText('暂无足够数据', w / 2, h / 2);
+    return;
+  }
+  
+  const step = w / (trendData.length - 1);
+  
+  function drawLine(field, color) {
+    trendCtx.strokeStyle = color;
+    trendCtx.lineWidth = 2;
+    trendCtx.beginPath();
+    trendData.forEach((d, i) => {
+      const val = d[field];
+      if (val === undefined || val === null) return;
+      const px = i * step;
+      const py = h - (val / 100) * (h - 20) - 10;
+      if (i === 0) trendCtx.moveTo(px, py);
+      else trendCtx.lineTo(px, py);
+    });
+    trendCtx.stroke();
+  }
+  
+  drawLine('uniformity_index', '#d4a428');
+  drawLine('uniformity', '#8a4a4a');
+  drawLine('vibration_uniformity', '#4a8a8a');
+  
+  trendCtx.fillStyle = '#a89060';
+  trendCtx.font = '18px SimSun';
+  trendCtx.textAlign = 'left';
+  trendCtx.fillStyle = '#d4a428';
+  trendCtx.fillRect(10, 10, 20, 4);
+  trendCtx.fillStyle = '#a89060';
+  trendCtx.fillText('匀度指数', 35, 16);
+  trendCtx.fillStyle = '#8a4a4a';
+  trendCtx.fillRect(10, 25, 20, 4);
+  trendCtx.fillStyle = '#a89060';
+  trendCtx.fillText('基础匀度', 35, 31);
+  trendCtx.fillStyle = '#4a8a8a';
+  trendCtx.fillRect(10, 40, 20, 4);
+  trendCtx.fillStyle = '#a89060';
+  trendCtx.fillText('振动匀度', 35, 46);
+}
+
+function displayTrendStats(stats) {
+  const container = document.getElementById('trendStats');
+  if (!stats) {
+    container.innerHTML = '<div class="empty-state">暂无统计数据</div>';
+    return;
+  }
+  
+  const fields = [
+    {key: 'uniformity_index', name: '匀度指数'},
+    {key: 'uniformity', name: '基础匀度'},
+    {key: 'vibration_uniformity', name: '振动匀度'},
+    {key: 'thickness', name: '厚度(μm)'}
+  ];
+  
+  let html = '';
+  fields.forEach(f => {
+    const s = stats[f.key];
+    if (!s) return;
+    let trendClass = 'trend-flat';
+    let trendSign = '';
+    if (s.trend > 1) { trendClass = 'trend-up'; trendSign = '↑'; }
+    else if (s.trend < -1) { trendClass = 'trend-down'; trendSign = '↓'; }
+    
+    html += `
+      <div class="metric-card">
+        <div class="metric-val" style="font-size:14px">${s.latest.toFixed(1)}</div>
+        <div class="metric-label">${f.name}
+          <span class="trend-badge ${trendClass}">${trendSign} ${Math.abs(s.trend).toFixed(1)}</span>
+        </div>
+        <div style="margin-top:4px;font-size:10px;color:#6a5a3a">
+          平均:${s.avg.toFixed(1)} 最高:${s.max.toFixed(1)} 最低:${s.min.toFixed(1)}
+        </div>
+      </div>
+    `;
+  });
+  
+  container.innerHTML = html;
+}
+
+async function loadComparisonSelector() {
+  try {
+    const res = await fetch('/api/snapshots');
+    currentSnapshots = await res.json();
+    const container = document.getElementById('comparisonSelector');
+    
+    if (currentSnapshots.length < 2) {
+      container.innerHTML = '<div class="empty-state">至少需要2个快照才能进行对比</div>';
+      return;
+    }
+    
+    container.innerHTML = currentSnapshots.slice(0, 10).map(s => `
+      <div class="history-item ${selectedForComparison.has(s.id) ? 'selected' : ''}" 
+           onclick="toggleComparisonSelect(${s.id})">
+        <div class="hi-name">快照 #${s.id} ${selectedForComparison.has(s.id) ? '✓' : ''}</div>
+        <div class="hi-meta">匀度:${(s.uniformity_index || s.uniformity || 0).toFixed(1)} | 厚度:${(s.thickness || 0).toFixed(1)}μm</div>
+      </div>
+    `).join('');
+  } catch(e) {
+    console.error('加载对比选择器失败', e);
+  }
+}
+
+function toggleComparisonSelect(id) {
+  if (selectedForComparison.has(id)) {
+    selectedForComparison.delete(id);
+  } else {
+    if (selectedForComparison.size >= 5) {
+      showToast('最多选择5个快照进行对比', 'info');
+      return;
+    }
+    selectedForComparison.add(id);
+  }
+  loadComparisonSelector();
+}
+
+async function loadComparison() {
+  if (selectedForComparison.size < 2) {
+    showToast('请至少选择2个快照进行对比', 'info');
+    return;
+  }
+  
+  try {
+    const ids = Array.from(selectedForComparison).join(',');
+    const res = await fetch(`/api/snapshots/analysis/compare?ids=${ids}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    
+    displayComparisonResult(data);
+  } catch(e) {
+    console.error('加载对比分析失败', e);
+    showToast('对比分析失败', 'error');
+  }
+}
+
+function displayComparisonResult(data) {
+  const container = document.getElementById('comparisonResult');
+  if (!data.comparison || data.comparison.length === 0) {
+    container.innerHTML = '<div class="empty-state">对比数据为空</div>';
+    return;
+  }
+  
+  const metricNames = {
+    uniformity: '基础匀度',
+    uniformity_index: '匀度指数',
+    vibration_uniformity: '振动匀度',
+    clump_degree: '团聚度',
+    fiber_orientation: '纤维取向',
+    thickness: '厚度(μm)',
+    fiber_density: '纤维密度',
+    total_vibration_energy: '振动能量'
+  };
+  
+  const metricKeys = ['uniformity_index', 'uniformity', 'vibration_uniformity', 
+                      'fiber_orientation', 'clump_degree', 'thickness'];
+  
+  let tableHtml = '<table class="comparison-table"><thead><tr><th>指标</th>';
+  data.comparison.forEach(c => {
+    tableHtml += `<th>快照 #${c.id}</th>`;
+  });
+  tableHtml += '</tr></thead><tbody>';
+  
+  metricKeys.forEach(key => {
+    tableHtml += `<tr><td style="text-align:left">${metricNames[key] || key}</td>`;
+    data.comparison.forEach(c => {
+      const val = c.metrics[key];
+      let bestClass = '';
+      if (key !== 'clump_degree') {
+        const maxVal = Math.max(...data.comparison.map(x => x.metrics[key]));
+        if (val === maxVal) bestClass = 'style="color:#8ae88a;font-weight:bold"';
+      } else {
+        const minVal = Math.min(...data.comparison.map(x => x.metrics[key]));
+        if (val === minVal) bestClass = 'style="color:#8ae88a;font-weight:bold"';
+      }
+      tableHtml += `<td ${bestClass}>${val?.toFixed(1) || '--'}</td>`;
+    });
+    tableHtml += '</tr>';
+  });
+  
+  tableHtml += '</tbody></table>';
+  
+  const times = data.comparison.map(c => {
+    const grade = c.metrics.uniformity_index > 85 && c.metrics.thickness > 50 ? '上品' :
+                  c.metrics.uniformity_index > 70 ? '中上' :
+                  c.metrics.uniformity_index > 55 ? '中品' :
+                  c.metrics.uniformity_index > 40 ? '中下' : '下品';
+    return `<div class="status-row"><span class="label">快照 #${c.id} 等级</span><span class="val">${grade}</span></div>`;
+  }).join('');
+  
+  container.innerHTML = `
+    <div class="snapshot-detail">
+      <h4>对比分析报告</h4>
+      ${times}
+      ${tableHtml}
+      <div style="margin-top:8px;font-size:11px;color:#6a5a3a">
+        * 绿色高亮表示该指标最优
+      </div>
+    </div>
+  `;
+}
+
+async function loadReferences() {
+  try {
+    const res = await fetch('/api/references');
+    craftReferences = await res.json();
+    const container = document.getElementById('referenceList');
+    
+    if (craftReferences.length === 0) {
+      container.innerHTML = '<div class="empty-state">暂无参考工艺数据</div>';
+      return;
+    }
+    
+    const techniqueNames = {horizontal:'平抄法', diagonal:'斜抄法', scoop:'舀抄法'};
+    
+    container.innerHTML = craftReferences.map(ref => `
+      <div class="reference-item" onclick="loadReferenceCraft(${ref.id})">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div>
+            <span class="ref-name">${ref.name}</span>
+            <span class="ref-dynasty" style="margin-left:8px">${ref.dynasty} · ${ref.region}</span>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); loadReferenceCraft(${ref.id})">
+            应用参数
+          </button>
+        </div>
+        <div class="ref-desc">${ref.description}</div>
+        <div class="ref-expected">
+          预期匀度: ${ref.expected_uniformity?.toFixed(1) || '--'} | 
+          预期厚度: ${ref.expected_thickness?.toFixed(1) || '--'}μm | 
+          手法: ${techniqueNames[ref.technique] || ref.technique}
+        </div>
+        <div style="margin-top:4px;font-size:10px;color:#6a5a3a">
+          浓度:${ref.concentration}% | 速度:${ref.speed} | 角度:${ref.angle}° | 深度:${ref.dip_depth} | 荡料:${ref.shake_intensity}
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    console.error('加载参考工艺失败', e);
+    document.getElementById('referenceList').innerHTML = 
+      '<div class="empty-state">加载参考工艺失败</div>';
+  }
+}
+
+async function loadReferenceCraft(id) {
+  try {
+    const res = await fetch(`/api/references/${id}`);
+    const ref = await res.json();
+    if (!res.ok) throw new Error(ref.error);
+    
+    document.getElementById('concentration').value = ref.concentration;
+    document.getElementById('technique').value = ref.technique;
+    document.getElementById('speed').value = ref.speed;
+    document.getElementById('angle').value = ref.angle;
+    document.getElementById('dipDepth').value = ref.dip_depth;
+    document.getElementById('shakeIntensity').value = ref.shake_intensity;
+    updateParam();
+    
+    switchView('simulation');
+    showToast(`已加载「${ref.name}」工艺参数`, 'success');
+  } catch(e) {
+    showToast('加载工艺参数失败', 'error');
+  }
+}
+
+function showSnapshotDetail(id) {
+  const snap = currentSnapshots.find(s => s.id === id);
+  if (!snap) return;
+  
+  selectedSnapshotId = id;
+  const grade = snap.uniformity_index > 85 && snap.thickness > 50 ? '上品' :
+                snap.uniformity_index > 70 ? '中上' :
+                snap.uniformity_index > 55 ? '中品' :
+                snap.uniformity_index > 40 ? '中下' : '下品';
+  
+  const container = document.getElementById('snapshotDetail');
+  container.innerHTML = `
+    <h4>湿纸快照 #${id} 质量评估</h4>
+    <div class="status-row"><span class="label">品质等级</span><span class="val">${grade}</span></div>
+    <div class="status-row"><span class="label">匀度指数</span><span class="val">${(snap.uniformity_index || snap.uniformity || 0).toFixed(1)}</span></div>
+    <div class="status-row"><span class="label">基础匀度</span><span class="val">${(snap.uniformity || 0).toFixed(1)}</span></div>
+    <div class="status-row"><span class="label">振动匀度</span><span class="val">${(snap.vibration_uniformity || 0).toFixed(1)}</span></div>
+    <div class="status-row"><span class="label">纤维取向</span><span class="val">${(snap.fiber_orientation || 0).toFixed(1)}</span></div>
+    <div class="status-row"><span class="label">团聚度</span><span class="val">${(snap.clump_degree || 0).toFixed(1)}</span></div>
+    <div class="status-row"><span class="label">纸张厚度</span><span class="val">${(snap.thickness || 0).toFixed(1)}μm</span></div>
+    <div class="status-row"><span class="label">纤维密度</span><span class="val">${(snap.fiber_density || 0).toFixed(2)}</span></div>
+    <div class="status-row"><span class="label">振动能量</span><span class="val">${(snap.total_vibration_energy || 0).toFixed(2)}</span></div>
+    <div class="status-row"><span class="label">保存时间</span><span class="val">${snap.created_at}</span></div>
+    <div class="btn-group" style="margin-top:10px">
+      <button class="btn btn-secondary" onclick="closeSnapshotDetail()">关闭</button>
+      <button class="btn btn-primary" onclick="loadSnapshotById(${id})">加载到预览</button>
+    </div>
+  `;
+  container.style.display = 'block';
+  
+  if (snap.snapshot_image) {
+    const img = new Image();
+    img.onload = () => {
+      paperCtx.clearRect(0, 0, paperCanvas.width, paperCanvas.height);
+      paperCtx.drawImage(img, 0, 0, paperCanvas.width, paperCanvas.height);
+    };
+    img.src = snap.snapshot_image;
+  }
+}
+
+function loadSnapshotById(id) {
+  const snap = currentSnapshots.find(s => s.id === id);
+  if (!snap) return;
+  
+  document.getElementById('metricUniformity').textContent = (snap.uniformity_index || snap.uniformity || 0).toFixed(1);
+  document.getElementById('metricThickness').textContent = (snap.thickness || 0).toFixed(1);
+  document.getElementById('metricVibration').textContent = (snap.vibration_uniformity || 0).toFixed(1);
+  const grade = snap.uniformity_index > 85 && snap.thickness > 50 ? '上品' :
+                snap.uniformity_index > 70 ? '中上' :
+                snap.uniformity_index > 55 ? '中品' :
+                snap.uniformity_index > 40 ? '中下' : '下品';
+  document.getElementById('metricGrade').textContent = grade;
+  
+  updateMetricCard('cardUniformity', snap.uniformity_index || snap.uniformity || 0);
+  updateMetricCard('cardThickness', (snap.thickness || 0) > 50 ? 80 : (snap.thickness || 0));
+  updateMetricCard('cardVibration', snap.vibration_uniformity || 0);
+  
+  showToast('快照已加载到预览', 'success');
+}
+
+function gameLoop() {
+  if (animationState !== 'idle' && animationState !== 'complete') {
+    updateAnimation();
+  }
+  drawScene();
+  
+  if (currentView === 'simulation') {
+    drawUniformityChart();
+    drawVibrationGraph();
+  }
+  
+  requestAnimationFrame(gameLoop);
+}
+
+updateParam();
+updatePhaseIndicator();
+loadHistory();
+gameLoop();
+</script>
+</body>
+</html>
